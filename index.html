@@ -527,6 +527,22 @@
     return `${y}-${m}-${day}`;
   }
 
+    function formatLocalDate(raw) {
+    if (!raw) return "";
+    const s = String(raw);
+    if (s.includes("T")) {
+      const d = new Date(s);
+      if (!isNaN(d)) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+    }
+    return s.slice(0, 10);
+  }
+
+
   function weekKeyStr() {
     const d = new Date();
     const target = new Date(d.valueOf());
@@ -593,7 +609,7 @@
     const t = todayStr();
     const w = weekKeyStr();
     const updates = {};
-    const savedDailyDate = String(DATA.state.Daily_Date || "").slice(0, 10);
+    const savedDailyDate = formatLocalDate(DATA.state.Daily_Date);
 if (savedDailyDate !== t) {
       const boss = CONFIG.dailyBosses[Math.floor(Math.random() * CONFIG.dailyBosses.length)];
       DATA.state.Daily_Date = t;
@@ -814,7 +830,7 @@ if (savedDailyDate !== t) {
     };
     DATA.logs.push(logEntry);
 
-    let sumRow = DATA.summaries.find(s => String(s.Tanggal).slice(0, 10) === t);
+    let sumRow = DATA.summaries.find(s => formatLocalDate(s.Tanggal) === t);
     if (!sumRow) {
       sumRow = { Tanggal: t, Total_Aktivitas: 0, Total_EXP: 0, Rank_Harian: "E", STR: 0, INT: 0, AGI: 0, VIT: 0, CHA: 0, SPR: 0 };
       DATA.summaries.push(sumRow);
@@ -908,7 +924,7 @@ if (savedDailyDate !== t) {
     document.getElementById("ui-exp-bar").style.width = `${Math.min(100, (info.currentExp / info.neededExp) * 100)}%`;
 
     // Today summary
-    const todaySum = DATA.summaries.find(s => String(s.Tanggal).slice(0, 10) === todayStr());
+    const todaySum = DATA.summaries.find(s => formatLocalDate(s.Tanggal) === todayStr());
     const tExp = todaySum ? Number(todaySum.Total_EXP || 0) : 0;
     document.getElementById("ui-today-exp").textContent = tExp;
     document.getElementById("ui-today-rank").textContent = computeRank(tExp);
@@ -959,7 +975,7 @@ if (savedDailyDate !== t) {
     const tbody = document.getElementById("ui-recent-logs");
     const recents = [...DATA.logs].reverse().slice(0, 10);
     tbody.innerHTML = recents.length
-      ? recents.map(l => `<tr><td>${String(l.Tanggal).slice(0,10)}</td><td>${l.Aktivitas}</td><td>${l.Stat}</td><td><strong>${l.Rank}</strong></td><td>+${l.EXP}</td></tr>`).join("")
+      ? recents.map(l => `<tr><td>${formatLocalDate(l.Tanggal)}</td><td>${l.Aktivitas}</td><td>${l.Stat}</td><td><strong>${l.Rank}</strong></td><td>+${l.EXP}</td></tr>`).join("")
       : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">Belum ada aktivitas tercatat.</td></tr>`;
 
     // Shadows
@@ -987,7 +1003,7 @@ if (savedDailyDate !== t) {
 
     const now = new Date();
     const filtered = DATA.summaries.filter(row => {
-      const dStr = String(row.Tanggal).slice(0, 10);
+      const dStr = formatLocalDate(row.Tanggal);
       const d = new Date(dStr + "T00:00:00");
       if (mode === "daily") return dStr === todayStr();
       if (mode === "weekly") return (now - d) / 86400000 <= 7;
@@ -1019,7 +1035,7 @@ if (savedDailyDate !== t) {
 
     const bodyEl = document.getElementById("sum-table-body");
     bodyEl.innerHTML = filtered.length
-      ? [...filtered].reverse().map(r => `<tr><td>${String(r.Tanggal).slice(0,10)}</td><td>${r.Total_Aktivitas}</td><td>${r.Total_EXP}</td><td><strong>${r.Rank_Harian}</strong></td></tr>`).join("")
+      ? [...filtered].reverse().map(r => `<tr><td>${formatLocalDate(r.Tanggal)}</td><td>${r.Total_Aktivitas}</td><td>${r.Total_EXP}</td><td><strong>${r.Rank_Harian}</strong></td></tr>`).join("")
       : `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">Belum ada data pada rentang ini.</td></tr>`;
   }
 
