@@ -1,0 +1,106 @@
+{
+  "system": {
+    "appName": "THE SYSTEM",
+    "subtitle": "Anti-To-Do List Protocol",
+    "hunterName": "Jafar Fathoni",
+    "initialTitle": "Awakened Hunter",
+    "levelExpMultiplier": 150
+  },
+  "stats": [
+    { "code": "STR", "name": "Strength", "desc": "Fisik, olahraga, pekerjaan tenaga", "color": "#ff4d6d" },
+    { "code": "INT", "name": "Intelligence", "desc": "Kerja, belajar, coding, administrasi", "color": "#00d4ff" },
+    { "code": "AGI", "name": "Agility", "desc": "Kreativitas, desain, game dev, hobi aktif", "color": "#00f5d4" },
+    { "code": "VIT", "name": "Vitality", "desc": "Kesehatan, istirahat cukup, pola makan", "color": "#72efdd" },
+    { "code": "CHA", "name": "Charisma", "desc": "Sosial, kepemimpinan, komunikasi, mengajar", "color": "#ffbe0b" },
+    { "code": "SPR", "name": "Spirit", "desc": "Ibadah, refleksi diri, syukur, ketenangan batin", "color": "#c77dff" }
+  ],
+  "ranks": [
+    {
+      "rank": "E",
+      "exp": 10,
+      "damage": 10,
+      "label": "Very Easy",
+      "color": "#94a3b8",
+      "examples": "Minum air 1 gelas saat bangun, merapikan meja sebentar, membaca 1 halaman, dzikir singkat."
+    },
+    {
+      "rank": "D",
+      "exp": 25,
+      "damage": 25,
+      "label": "Easy",
+      "color": "#4ade80",
+      "examples": "Stretching 10 menit, membalas chat/email penting, sholat tepat waktu, menulis catatan harian singkat."
+    },
+    {
+      "rank": "C",
+      "exp": 50,
+      "damage": 50,
+      "label": "Normal",
+      "color": "#38bdf8",
+      "examples": "Olahraga 20–30 menit, menyelesaikan 1 tugas kerja rutin, ngoding/desain 45 menit, mengaji/refleksi tenang."
+    },
+    {
+      "rank": "B",
+      "exp": 100,
+      "damage": 100,
+      "label": "Hard",
+      "color": "#a78bfa",
+      "examples": "Menyelesaikan 1 fitur aplikasi, memimpin rapat/kelas dengan baik, sesi gym/latihan penuh, menyelesaikan dokumen penting."
+    },
+    {
+      "rank": "A",
+      "exp": 200,
+      "damage": 200,
+      "label": "Very Hard",
+      "color": "#fbbf24",
+      "examples": "Merilis proyek/update besar, menyelesaikan laporan/modul penuh dalam sehari, mengawal acara besar."
+    },
+    {
+      "rank": "S",
+      "exp": 400,
+      "damage": 400,
+      "label": "Monarch Tier",
+      "color": "#f43f5e",
+      "examples": "Pencapaian langka/milestone hidup, menuntaskan proyek berbulan-bulan, lomba/event skala besar yang sukses."
+    }
+  ],
+  "dailyRankThresholds": [
+    { "rank": "S", "minExp": 400 },
+    { "rank": "A", "minExp": 250 },
+    { "rank": "B", "minExp": 150 },
+    { "rank": "C", "minExp": 80 },
+    { "rank": "D", "minExp": 40 },
+    { "rank": "E", "minExp": 0 }
+  ],
+  "titles": [
+    { "minLevel": 1, "name": "Awakened Hunter" },
+    { "minLevel": 5, "name": "Dungeon Walker" },
+    { "minLevel": 10, "name": "Iron Will" },
+    { "minLevel": 20, "name": "Shadow Tactician" },
+    { "minLevel": 35, "name": "S-Rank Sovereign" },
+    { "minLevel": 50, "name": "Shadow Monarch" }
+  ],
+  "dailyBosses": [
+    { "id": "d_goblin", "name": "Goblin Procrastinator", "maxHp": 150, "rank": "D", "desc": "Makhluk kecil yang suka membisikkan 'nanti saja'." },
+    { "id": "d_slime", "name": "Fatigue Slime", "maxHp": 180, "rank": "D", "desc": "Lendir rasa malas yang menguras energi di sore hari." },
+    { "id": "d_wolf", "name": "Distraction Fang", "maxHp": 220, "rank": "C", "desc": "Serigala notifikasi yang memecah fokus." },
+    { "id": "d_knight", "name": "Routine Knight", "maxHp": 250, "rank": "C", "desc": "Ksatria besi penjaga konsistensi harian." }
+  ],
+  "weeklyBosses": [
+    { "id": "w_igris", "name": "Blood-Red Commander", "maxHp": 1000, "rank": "A", "desc": "Penjaga gerbang mingguan yang menguji ketekunan 7 hari." },
+    { "id": "w_baruka", "name": "Ice Elf Sovereign", "maxHp": 1200, "rank": "A", "desc": "Penguasa Red Gate yang menuntut disiplin tinggi." },
+    { "id": "w_beru", "name": "Ant King Chimera", "maxHp": 1500, "rank": "S", "desc": "Monster Raid Boss puncak minggu dengan daya tahan luar biasa." }
+  ],
+  "shadowPool": [
+    { "id": "sh_scout", "name": "Shadow Scout", "rarity": "Common", "bonusStat": "AGI", "rate": 50, "desc": "Prajurit bayangan lincah penjaga ritme kerja." },
+    { "id": "sh_infantry", "name": "Shadow Infantry", "rarity": "Common", "bonusStat": "STR", "rate": 50, "desc": "Pasukan dasar yang tak kenal lelah." },
+    { "id": "sh_healer", "name": "Shadow Acolyte", "rarity": "Common", "bonusStat": "SPR", "rate": 45, "desc": "Bayangan tenang pembawa keseimbangan batin." },
+    { "id": "sh_mage", "name": "Shadow Mage", "rarity": "Rare", "bonusStat": "INT", "rate": 25, "desc": "Penyihir fokus yang mempercepat pemecahan masalah." },
+    { "id": "sh_warden", "name": "Shadow Warden", "rarity": "Rare", "bonusStat": "VIT", "rate": 25, "desc": "Perisai bayangan pelindung kesehatan dan stamina." },
+    { "id": "sh_envoy", "name": "Shadow Envoy", "rarity": "Rare", "bonusStat": "CHA", "rate": 25, "desc": "Utusan berwibawa dalam memimpin dan berkomunikasi." },
+    { "id": "sh_igris", "name": "Igris the Loyal", "rarity": "Epic", "bonusStat": "STR", "rate": 12, "desc": "Ksatria bayangan elit simbol kedisiplinan sejati." },
+    { "id": "sh_tusk", "name": "Tusk the Archmage", "rarity": "Epic", "bonusStat": "INT", "rate": 12, "desc": "Pengendali mantra tinggi untuk proyek-proyek besar." },
+    { "id": "sh_beru", "name": "Beru the General", "rarity": "Legendary", "bonusStat": "AGI", "rate": 5, "desc": "Jenderal bayangan legendaris dengan kecepatan luar biasa." },
+    { "id": "sh_bellions", "name": "Bellion the Grand Marshal", "rarity": "Legendary", "bonusStat": "SPR", "rate": 5, "desc": "Panglima tertinggi penjaga keteguhan jiwa." }
+  ]
+}

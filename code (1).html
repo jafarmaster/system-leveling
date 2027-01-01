@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE SYSTEM — Anti-To-Do List Protocol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #050811;
+      --bg-panel: rgba(10, 18, 36, 0.88);
+      --bg-card: rgba(14, 24, 48, 0.85);
+      --neon-blue: #00d4ff;
+      --neon-glow: rgba(0, 212, 255, 0.45);
+      --neon-purple: #9d4edd;
+      --neon-red: #ff3b5c;
+      --neon-gold: #ffbe0b;
+      --neon-green: #00f5a0;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border-sys: rgba(0, 212, 255, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background: radial-gradient(circle at top, #0c1b3a 0%, var(--bg-dark) 60%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 40px;
+    }
+
+    h1, h2, h3, .font-tech { font-family: 'Orbitron', sans-serif; letter-spacing: 0.06em; }
+
+    /* Background Grid */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 212, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 212, 255, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* System Panel Style */
+    .sys-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-sys);
+      box-shadow: 0 0 18px rgba(0, 212, 255, 0.12), inset 0 0 12px rgba(0, 212, 255, 0.06);
+      border-radius: 10px;
+      padding: 18px;
+      backdrop-filter: blur(8px);
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 16px; }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-sys);
+      padding-bottom: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      border: 1px solid var(--neon-blue);
+      color: var(--neon-blue);
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      border-radius: 4px;
+      box-shadow: 0 0 10px var(--neon-glow);
+    }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+
+    /* Buttons */
+    .btn {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.78rem;
+      padding: 9px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--neon-blue);
+      background: rgba(0, 212, 255, 0.12);
+      color: var(--neon-blue);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn:hover { background: var(--neon-blue); color: #050811; box-shadow: 0 0 15px var(--neon-glow); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-arise {
+      background: linear-gradient(135deg, #4b1d95, #0f172a);
+      border-color: var(--neon-purple);
+      color: #e9d5ff;
+      box-shadow: 0 0 20px rgba(157, 78, 221, 0.55);
+      animation: pulseArise 1.6s infinite;
+      font-size: 0.95rem;
+      padding: 12px 22px;
+    }
+    .btn-arise:hover { background: var(--neon-purple); color: #fff; }
+    @keyframes pulseArise {
+      0%, 100% { box-shadow: 0 0 12px rgba(157, 78, 221, 0.5); transform: scale(1); }
+      50% { box-shadow: 0 0 28px rgba(157, 78, 221, 0.95); transform: scale(1.03); }
+    }
+    .btn-ghost { border-color: rgba(148, 163, 184, 0.35); color: var(--text-muted); background: transparent; }
+    .btn-ghost:hover { border-color: var(--neon-blue); color: var(--neon-blue); background: rgba(0, 212, 255, 0.08); }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .tab-btn {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.78rem;
+      padding: 9px 16px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 212, 255, 0.2);
+      background: rgba(10, 18, 36, 0.65);
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      border-color: var(--neon-blue);
+      color: var(--neon-blue);
+      background: rgba(0, 212, 255, 0.14);
+      box-shadow: 0 0 12px rgba(0, 212, 255, 0.25);
+    }
+
+    /* Grid Layouts */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 780px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* Status Window */
+    .level-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .level-num { font-size: 2.3rem; color: var(--neon-blue); text-shadow: 0 0 12px var(--neon-glow); line-height: 1; }
+    .bar-bg {
+      width: 100%;
+      height: 11px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .bar-fill { height: 100%; border-radius: 6px; transition: width 0.5s ease; }
+
+    .stat-row { margin-bottom: 10px; }
+    .stat-meta { display: flex; justify-content: space-between; font-size: 0.95rem; font-weight: 600; }
+
+    /* Boss Cards */
+    .boss-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 59, 92, 0.35);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .boss-card.weekly { border-color: rgba(255, 190, 11, 0.45); }
+    .boss-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .boss-tag {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: 'Orbitron', sans-serif;
+      background: rgba(255, 59, 92, 0.18);
+      color: var(--neon-red);
+      border: 1px solid var(--neon-red);
+    }
+    .boss-card.weekly .boss-tag {
+      background: rgba(255, 190, 11, 0.16);
+      color: var(--neon-gold);
+      border-color: var(--neon-gold);
+    }
+
+    /* Form Controls */
+    label { display: block; font-size: 0.88rem; color: var(--neon-blue); margin-bottom: 4px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      background: rgba(5, 10, 22, 0.85);
+      color: var(--text-main);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--neon-blue); box-shadow: 0 0 8px var(--neon-glow); }
+    .example-box {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      background: rgba(0, 212, 255, 0.06);
+      border-left: 3px solid var(--neon-blue);
+      padding: 8px 10px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    /* Shadows Grid */
+    .shadow-card {
+      background: linear-gradient(160deg, rgba(18, 12, 34, 0.9), rgba(10, 18, 36, 0.9));
+      border: 1px solid rgba(157, 78, 221, 0.4);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .rarity-Common { color: #cbd5e1; }
+    .rarity-Rare { color: #38bdf8; }
+    .rarity-Epic { color: #c084fc; }
+    .rarity-Legendary { color: #fbbf24; text-shadow: 0 0 8px rgba(251, 191, 36, 0.5); }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    th { color: var(--neon-blue); font-family: 'Orbitron', sans-serif; font-size: 0.72rem; }
+
+    /* Login Overlay */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #0e1f42 0%, #04070e 75%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .login-box { max-width: 440px; width: 100%; }
+
+    /* System Toast & Modal */
+    #toast {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      background: rgba(5, 14, 30, 0.96);
+      border: 1px solid var(--neon-blue);
+      box-shadow: 0 0 20px var(--neon-glow);
+      padding: 12px 18px;
+      border-radius: 8px;
+      z-index: 200;
+      display: none;
+      max-width: 340px;
+    }
+    #modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 15, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 300;
+    }
+    .modal-box {
+      max-width: 460px;
+      width: 100%;
+      text-align: center;
+      border: 2px solid var(--neon-purple);
+      box-shadow: 0 0 36px rgba(157, 78, 221, 0.5);
+    }
+
+    .hidden { display: none !important; }
+    .status-pill { font-size: 0.75rem; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--neon-green); color: var(--neon-green); }
+    .status-pill.offline { border-color: var(--neon-gold); color: var(--neon-gold); }
+    .summary-kpi { background: var(--bg-card); border: 1px solid var(--border-sys); border-radius: 8px; padding: 14px; text-align: center; }
+    .summary-kpi .val { font-family: 'Orbitron', sans-serif; font-size: 1.7rem; color: var(--neon-blue); }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notification -->
+  <div id="toast">
+    <div class="font-tech" style="font-size:0.72rem;color:var(--neon-blue);">[SYSTEM NOTIFICATION]</div>
+    <div id="toast-msg" style="margin-top:4px;font-weight:600;"></div>
+  </div>
+
+  <!-- Modal (Gate Cleared / Arise) -->
+  <div id="modal-overlay">
+    <div class="sys-panel modal-box">
+      <div class="font-tech" id="modal-tag" style="font-size:0.8rem;color:var(--neon-purple);margin-bottom:6px;">[SYSTEM ALERT]</div>
+      <h2 id="modal-title" style="font-size:1.8rem;margin-bottom:10px;color:#fff;">GATE CLEARED</h2>
+      <p id="modal-body" style="color:var(--text-main);margin-bottom:18px;font-size:1.05rem;"></p>
+      <button class="btn" onclick="closeModal()">KONFIRMASI</button>
+    </div>
+  </div>
+
+  <!-- Login Screen -->
+  <div id="login-screen">
+    <div class="sys-panel login-box">
+      <div style="text-align:center;margin-bottom:18px;">
+        <div class="brand-badge" style="display:inline-block;margin-bottom:10px;">PLAYER VERIFICATION</div>
+        <h1 style="font-size:1.5rem;color:var(--neon-blue);">THE SYSTEM</h1>
+        <p style="color:var(--text-muted);font-size:0.95rem;">Anti-To-Do List Protocol</p>
+      </div>
+      <label for="gas-url-input">URL Web App Google Apps Script</label>
+      <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec" />
+      <label for="pin-input">System PIN</label>
+      <input type="password" id="pin-input" placeholder="Masukkan PIN rahasia" />
+      <button class="btn" style="width:100%;padding:12px;" onclick="loginSystem()">MASUK & SINKRONISASI</button>
+      <p id="login-error" style="color:var(--neon-red);font-size:0.88rem;margin-top:10px;text-align:center;"></p>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app" class="container hidden">
+    <header>
+      <div class="brand">
+        <span class="brand-badge">SYS v1.0</span>
+        <div>
+          <h1 style="font-size:1.25rem;color:#fff;" id="app-title">THE SYSTEM</h1>
+          <div style="font-size:0.85rem;color:var(--text-muted);" id="hunter-subtitle">Hunter</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="conn-status" class="status-pill">ONLINE</span>
+        <button class="btn btn-ghost" onclick="syncFromCloud()">SYNC</button>
+        <button class="btn btn-ghost" onclick="logoutSystem()">LOGOUT</button>
+      </div>
+    </header>
+
+    <!-- Arise Banner -->
+    <div id="arise-banner" class="sys-panel hidden" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-color:var(--neon-purple);">
+      <div>
+        <div class="font-tech" style="color:var(--neon-purple);font-size:0.82rem;">[SHADOW EXTRACTION READY]</div>
+        <div>Anda memiliki <strong id="arise-count-label">1</strong> kesempatan ekstraksi bayangan dari Dungeon yang ditaklukkan!</div>
+      </div>
+      <button class="btn btn-arise" onclick="triggerArise()">ARISE!</button>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('dashboard', this)">STATUS & DUNGEON</button>
+      <button class="tab-btn" onclick="switchTab('log', this)">CATAT AKTIVITAS</button>
+      <button class="tab-btn" onclick="switchTab('summary', this)">ANALITIK SUMMARY</button>
+      <button class="tab-btn" onclick="switchTab('shadows', this)">SHADOW ARMY</button>
+    </div>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard">
+      <div class="grid-2">
+        <!-- Status Window -->
+        <div class="sys-panel">
+          <div class="font-tech" style="font-size:0.78rem;color:var(--neon-blue);margin-bottom:10px;">[STATUS WINDOW]</div>
+          <div class="level-box">
+            <div>
+              <div style="font-size:0.8rem;color:var(--text-muted);">LEVEL</div>
+              <div class="level-num font-tech" id="ui-level">1</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:0.8rem;color:var(--text-muted);">TITLE</div>
+              <div id="ui-title" style="font-weight:700;color:var(--neon-gold);font-size:1.1rem;">Awakened Hunter</div>
+              <div style="font-size:0.82rem;color:var(--text-muted);">Hari ini: Rank <strong id="ui-today-rank" style="color:var(--neon-blue);">E</strong> (<span id="ui-today-exp">0</span> EXP)</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:16px;">
+            <div class="stat-meta"><span>EXP</span><span id="ui-exp-text">0 / 150</span></div>
+            <div class="bar-bg"><div id="ui-exp-bar" class="bar-fill" style="width:0%;background:linear-gradient(90deg,#0077ff,var(--neon-blue));"></div></div>
+          </div>
+
+          <div id="ui-stats-list"></div>
+        </div>
+
+        <!-- Dual Dungeon -->
+        <div class="sys-panel">
+          <div class="font-tech" style="font-size:0.78rem;color:var(--neon-red);margin-bottom:10px;">[ACTIVE DUNGEON GATES]</div>
+
+          <!-- Daily Boss -->
+          <div class="boss-card">
+            <div class="boss-header">
+              <div>
+                <span class="boss-tag">DAILY GATE</span>
+                <h3 id="daily-boss-name" style="margin-top:6px;font-size:1.05rem;">Goblin Procrastinator</h3>
+              </div>
+              <div class="font-tech" id="daily-boss-rank" style="color:var(--neon-red);font-size:1.1rem;">D</div>
+            </div>
+            <p id="daily-boss-desc" style="font-size:0.88rem;color:var(--text-muted);margin:6px 0;"></p>
+            <div class="stat-meta" style="font-size:0.85rem;"><span>HP BOSS</span><span id="daily-boss-hp-text">150 / 150</span></div>
+            <div class="bar-bg"><div id="daily-boss-bar" class="bar-fill" style="width:100%;background:var(--neon-red);"></div></div>
+          </div>
+
+          <!-- Weekly Boss -->
+          <div class="boss-card weekly">
+            <div class="boss-header">
+              <div>
+                <span class="boss-tag">WEEKLY RAID</span>
+                <h3 id="weekly-boss-name" style="margin-top:6px;font-size:1.05rem;">Blood-Red Commander</h3>
+              </div>
+              <div class="font-tech" id="weekly-boss-rank" style="color:var(--neon-gold);font-size:1.1rem;">A</div>
+            </div>
+            <p id="weekly-boss-desc" style="font-size:0.88rem;color:var(--text-muted);margin:6px 0;"></p>
+            <div class="stat-meta" style="font-size:0.85rem;"><span>HP RAID BOSS</span><span id="weekly-boss-hp-text">1000 / 1000</span></div>
+            <div class="bar-bg"><div id="weekly-boss-bar" class="bar-fill" style="width:100%;background:linear-gradient(90deg,#f59e0b,var(--neon-gold));"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Logs -->
+      <div class="sys-panel" style="margin-top:16px;">
+        <div class="font-tech" style="font-size:0.78rem;color:var(--neon-blue);margin-bottom:10px;">[LOG AKTIVITAS TERBARU]</div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Tanggal</th><th>Aktivitas</th><th>Stat</th><th>Rank</th><th>EXP / DMG</th></tr>
+            </thead>
+            <tbody id="ui-recent-logs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INPUT AKTIVITAS -->
+    <section id="tab-log" class="hidden">
+      <div class="sys-panel" style="max-width:680px;margin:0 auto;">
+        <div class="font-tech" style="font-size:0.82rem;color:var(--neon-blue);margin-bottom:12px;">[INPUT ANTI-TO-DO LIST]</div>
+        <form onsubmit="submitActivity(event)">
+          <label for="act-name">Aktivitas produktif yang SUDAH selesai</label>
+          <input type="text" id="act-name" required placeholder="Contoh: Olahraga pagi, menyelesaikan modul ajar..." />
+
+          <div class="grid-2">
+            <div>
+              <label for="act-stat">Kategori Stat</label>
+              <select id="act-stat"></select>
+            </div>
+            <div>
+              <label for="act-rank">Tingkat Kesulitan (Rank)</label>
+              <select id="act-rank" onchange="updateRankExample()"></select>
+            </div>
+          </div>
+
+          <div id="rank-example-box" class="example-box"></div>
+
+          <label for="act-note">Catatan tambahan (opsional)</label>
+          <textarea id="act-note" rows="2" placeholder="Refleksi singkat atau detail pencapaian..."></textarea>
+
+          <button type="submit" class="btn" style="width:100%;padding:12px;">CATAT & SERANG BOSS!</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: ANALITIK SUMMARY -->
+    <section id="tab-summary" class="hidden">
+      <div class="sys-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div class="font-tech" style="font-size:0.82rem;color:var(--neon-blue);">[ANALITIK PRODUKTIVITAS]</div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" id="sum-btn-daily" onclick="renderSummary('daily')">HARIAN</button>
+            <button class="btn btn-ghost" id="sum-btn-weekly" onclick="renderSummary('weekly')">MINGGUAN</button>
+            <button class="btn btn-ghost" id="sum-btn-monthly" onclick="renderSummary('monthly')">BULANAN</button>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:16px;">
+          <div class="summary-kpi"><div style="font-size:0.82rem;color:var(--text-muted);">TOTAL AKTIVITAS</div><div class="val" id="sum-act">0</div></div>
+          <div class="summary-kpi"><div style="font-size:0.82rem;color:var(--text-muted);">TOTAL EXP</div><div class="val" id="sum-exp">0</div></div>
+          <div class="summary-kpi"><div style="font-size:0.82rem;color:var(--text-muted);">RATA-RATA RANK</div><div class="val" id="sum-rank">E</div></div>
+        </div>
+
+        <div class="font-tech" style="font-size:0.75rem;color:var(--neon-blue);margin-bottom:8px;">[DISTRIBUSI STAT]</div>
+        <div id="sum-stats-bars" style="margin-bottom:16px;"></div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Tanggal</th><th>Aktivitas</th><th>Total EXP</th><th>Rank Harian</th></tr>
+            </thead>
+            <tbody id="sum-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SHADOW ARMY -->
+    <section id="tab-shadows" class="hidden">
+      <div class="sys-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <div class="font-tech" style="font-size:0.82rem;color:var(--neon-purple);">[SHADOW ARMY GALLERY]</div>
+          <div style="font-size:0.9rem;color:var(--text-muted);">Total Prajurit: <strong id="shadow-total" style="color:var(--neon-purple);">0</strong></div>
+        </div>
+        <div id="shadow-grid" class="grid-3"></div>
+      </div>
+    </section>
+  </div>
+
+<script>
+  const LS_KEY = "the_system_data_v1";
+  const LS_AUTH = "the_system_auth_v1";
+
+  let CONFIG = null;
+  let AUTH = { url: "", pin: "" };
+  let DATA = {
+    state: {},
+    logs: [],
+    shadows: [],
+    summaries: []
+  };
+
+  /* Helpers */
+  function todayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function weekKeyStr() {
+    const d = new Date();
+    const target = new Date(d.valueOf());
+    const dayNr = (d.getDay() + 6) % 7;
+    target.setDate(target.getDate() - dayNr + 3);
+    const firstThursday = target.valueOf();
+    target.setMonth(0, 1);
+    if (target.getDay() !== 4) target.setMonth(0, 1 + ((4 - target.getDay()) + 7) % 7);
+    const weekNo = 1 + Math.ceil((firstThursday - target) / 604800000);
+    return `${d.getFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    document.getElementById("toast-msg").textContent = msg;
+    el.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => el.style.display = "none", 3200);
+  }
+
+  function showModal(tag, title, body) {
+    document.getElementById("modal-tag").textContent = tag;
+    document.getElementById("modal-title").textContent = title;
+    document.getElementById("modal-body").textContent = body;
+    document.getElementById("modal-overlay").style.display = "flex";
+  }
+
+  function closeModal() {
+    document.getElementById("modal-overlay").style.display = "none";
+  }
+
+  function setOnlineBadge(isOnline) {
+    const el = document.getElementById("conn-status");
+    el.textContent = isOnline ? "ONLINE" : "OFFLINE CACHE";
+    el.className = isOnline ? "status-pill" : "status-pill offline";
+  }
+
+  function computeLevelInfo(totalExp) {
+    const mult = CONFIG ? CONFIG.system.levelExpMultiplier : 150;
+    let level = 1;
+    let rem = Number(totalExp || 0);
+    while (rem >= level * mult) {
+      rem -= level * mult;
+      level++;
+    }
+    const needed = level * mult;
+    let title = CONFIG ? CONFIG.system.initialTitle : "Awakened Hunter";
+    if (CONFIG && CONFIG.titles) {
+      CONFIG.titles.forEach(t => { if (level >= t.minLevel) title = t.name; });
+    }
+    return { level, currentExp: rem, neededExp: needed, title };
+  }
+
+  function computeRank(exp) {
+    if (!CONFIG) return "E";
+    for (const r of CONFIG.dailyRankThresholds) {
+      if (exp >= r.minExp) return r.rank;
+    }
+    return "E";
+  }
+
+  function ensureBossCycles() {
+    if (!CONFIG) return {};
+    const t = todayStr();
+    const w = weekKeyStr();
+    const updates = {};
+    if (DATA.state.Daily_Date !== t) {
+      const boss = CONFIG.dailyBosses[Math.floor(Math.random() * CONFIG.dailyBosses.length)];
+      DATA.state.Daily_Date = t;
+      DATA.state.Daily_Boss_ID = boss.id;
+      DATA.state.Daily_Boss_HP = boss.maxHp;
+      DATA.state.Daily_Cleared = "false";
+      updates.Daily_Date = t;
+      updates.Daily_Boss_ID = boss.id;
+      updates.Daily_Boss_HP = boss.maxHp;
+      updates.Daily_Cleared = "false";
+    }
+    if (DATA.state.Weekly_Key !== w) {
+      const boss = CONFIG.weeklyBosses[Math.floor(Math.random() * CONFIG.weeklyBosses.length)];
+      DATA.state.Weekly_Key = w;
+      DATA.state.Weekly_Boss_ID = boss.id;
+      DATA.state.Weekly_Boss_HP = boss.maxHp;
+      DATA.state.Weekly_Cleared = "false";
+      updates.Weekly_Key = w;
+      updates.Weekly_Boss_ID = boss.id;
+      updates.Weekly_Boss_HP = boss.maxHp;
+      updates.Weekly_Cleared = "false";
+    }
+    return updates;
+  }
+
+  /* Initialization */
+  async function init() {
+    try {
+      const res = await fetch("config.json");
+      CONFIG = await res.json();
+    } catch (e) {
+      showModal("[ERROR]", "config.json Tidak Ditemukan", "Pastikan file config.json berada satu folder dengan index.html di GitHub Pages Anda.");
+      return;
+    }
+
+    // Populate static selects
+    const statSel = document.getElementById("act-stat");
+    CONFIG.stats.forEach(s => {
+      statSel.innerHTML += `<option value="${s.code}">${s.code} — ${s.name} (${s.desc})</option>`;
+    });
+    const rankSel = document.getElementById("act-rank");
+    CONFIG.ranks.forEach(r => {
+      rankSel.innerHTML += `<option value="${r.rank}">Rank ${r.rank} (${r.label}) — +${r.exp} EXP / ${r.damage} DMG</option>`;
+    });
+    updateRankExample();
+
+    document.getElementById("app-title").textContent = CONFIG.system.appName;
+    document.getElementById("hunter-subtitle").textContent = `${CONFIG.system.hunterName} • ${CONFIG.system.subtitle}`;
+
+    // Auto-fill URL Web App dari parameter tautan (?api=...)
+    const params = new URLSearchParams(window.location.search);
+    const apiParam = params.get("api");
+    if (apiParam) {
+      document.getElementById("gas-url-input").value = apiParam;
+    }
+
+    const savedAuth = localStorage.getItem(LS_AUTH);
+    if (savedAuth) {
+      AUTH = JSON.parse(savedAuth);
+      document.getElementById("gas-url-input").value = apiParam || AUTH.url || "";
+      document.getElementById("pin-input").value = AUTH.pin || "";
+      const cached = localStorage.getItem(LS_KEY);
+      if (cached) DATA = JSON.parse(cached);
+      openApp();
+      syncFromCloud(true);
+    }
+  }
+
+  function updateRankExample() {
+    const val = document.getElementById("act-rank").value;
+    const found = CONFIG.ranks.find(r => r.rank === val);
+    if (found) {
+      document.getElementById("rank-example-box").innerHTML =
+        `<strong>Contoh Aktivitas Rank ${found.rank}:</strong> ${found.examples}`;
+    }
+  }
+
+  /* Auth & Cloud Sync */
+  async function loginSystem() {
+    const url = document.getElementById("gas-url-input").value.trim();
+    const pin = document.getElementById("pin-input").value.trim();
+    const errEl = document.getElementById("login-error");
+    errEl.textContent = "";
+    if (!url || !pin) { errEl.textContent = "URL Web App dan PIN wajib diisi."; return; }
+
+    AUTH = { url, pin };
+    const ok = await syncFromCloud(false, errEl);
+    if (ok) {
+      localStorage.setItem(LS_AUTH, JSON.stringify(AUTH));
+      openApp();
+    }
+  }
+
+  function openApp() {
+    document.getElementById("login-screen").classList.add("hidden");
+    document.getElementById("app").classList.remove("hidden");
+    ensureBossCycles();
+    renderAll();
+  }
+
+  function logoutSystem() {
+    localStorage.removeItem(LS_AUTH);
+    location.reload();
+  }
+
+  async function syncFromCloud(silent = false, errEl = null) {
+    try {
+      const target = `${AUTH.url}?action=sync&pin=${encodeURIComponent(AUTH.pin)}`;
+      const res = await fetch(target);
+      const json = await res.json();
+      if (!json.ok) {
+        if (errEl) errEl.textContent = json.error || "PIN salah atau akses ditolak.";
+        else showToast(json.error || "Gagal sinkronisasi.");
+        return false;
+      }
+      DATA = {
+        state: json.state || {},
+        logs: json.logs || [],
+        shadows: json.shadows || [],
+        summaries: json.summaries || []
+      };
+      const cycleUpdates = ensureBossCycles();
+      localStorage.setItem(LS_KEY, JSON.stringify(DATA));
+      setOnlineBadge(true);
+      renderAll();
+      if (!silent) showToast("Sinkronisasi Google Sheets berhasil.");
+      if (Object.keys(cycleUpdates).length > 0) {
+        postToCloud({ action: "update_state", stateUpdates: cycleUpdates });
+      }
+      return true;
+    } catch (e) {
+      setOnlineBadge(false);
+      if (errEl) errEl.textContent = "Gagal terhubung ke server. Periksa URL Web App dan koneksi internet.";
+      else showToast("Mode Offline: menggunakan cache lokal.");
+      return false;
+    }
+  }
+
+  async function postToCloud(payload) {
+    try {
+      const res = await fetch(AUTH.url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ ...payload, pin: AUTH.pin })
+      });
+      const json = await res.json();
+      setOnlineBadge(!!json.ok);
+    } catch (e) {
+      setOnlineBadge(false);
+    }
+  }
+
+  /* Actions */
+  async function submitActivity(e) {
+    e.preventDefault();
+    const aktivitas = document.getElementById("act-name").value.trim();
+    const stat = document.getElementById("act-stat").value;
+    const rankCode = document.getElementById("act-rank").value;
+    const catatan = document.getElementById("act-note").value.trim();
+    const rankObj = CONFIG.ranks.find(r => r.rank === rankCode);
+    const exp = rankObj.exp;
+    const dmg = rankObj.damage;
+    const t = todayStr();
+
+    // Update local state
+    const oldLevel = computeLevelInfo(DATA.state.Total_EXP || 0).level;
+    DATA.state.Total_EXP = Number(DATA.state.Total_EXP || 0) + exp;
+    DATA.state[`STAT_${stat}`] = Number(DATA.state[`STAT_${stat}`] || 0) + exp;
+
+    const newInfo = computeLevelInfo(DATA.state.Total_EXP);
+    DATA.state.Level = newInfo.level;
+    DATA.state.Title = newInfo.title;
+
+    const updates = {
+      Total_EXP: DATA.state.Total_EXP,
+      Level: newInfo.level,
+      Title: newInfo.title,
+      [`STAT_${stat}`]: DATA.state[`STAT_${stat}`]
+    };
+
+    // Boss Damage
+    let ariseEarned = 0;
+    const dHp = Math.max(0, Number(DATA.state.Daily_Boss_HP || 0) - dmg);
+    DATA.state.Daily_Boss_HP = dHp;
+    updates.Daily_Boss_HP = dHp;
+    if (dHp === 0 && String(DATA.state.Daily_Cleared) !== "true") {
+      DATA.state.Daily_Cleared = "true";
+      updates.Daily_Cleared = "true";
+      ariseEarned++;
+      showModal("[DAILY DUNGEON]", "GATE CLEARED!", "Anda menaklukkan Daily Boss! Tombol 'ARISE!' kini aktif untuk mengekstrak Shadow Soldier.");
+    }
+
+    const wHp = Math.max(0, Number(DATA.state.Weekly_Boss_HP || 0) - dmg);
+    DATA.state.Weekly_Boss_HP = wHp;
+    updates.Weekly_Boss_HP = wHp;
+    if (wHp === 0 && String(DATA.state.Weekly_Cleared) !== "true") {
+      DATA.state.Weekly_Cleared = "true";
+      updates.Weekly_Cleared = "true";
+      ariseEarned++;
+      showModal("[WEEKLY RAID]", "GATE CLEARED!", "Luar biasa! Weekly Raid Boss telah tumbang. Tombol 'ARISE!' siap digunakan!");
+    }
+
+    if (ariseEarned > 0) {
+      DATA.state.Arise_Ready = Number(DATA.state.Arise_Ready || 0) + ariseEarned;
+      updates.Arise_Ready = DATA.state.Arise_Ready;
+    }
+
+    // Add local log & summary
+    const logEntry = {
+      Timestamp: new Date().toISOString(),
+      Tanggal: t,
+      Aktivitas: aktivitas,
+      Stat: stat,
+      Rank: rankCode,
+      EXP: exp,
+      Damage: dmg,
+      Catatan: catatan
+    };
+    DATA.logs.push(logEntry);
+
+    let sumRow = DATA.summaries.find(s => String(s.Tanggal).slice(0, 10) === t);
+    if (!sumRow) {
+      sumRow = { Tanggal: t, Total_Aktivitas: 0, Total_EXP: 0, Rank_Harian: "E", STR: 0, INT: 0, AGI: 0, VIT: 0, CHA: 0, SPR: 0 };
+      DATA.summaries.push(sumRow);
+    }
+    sumRow.Total_Aktivitas = Number(sumRow.Total_Aktivitas || 0) + 1;
+    sumRow.Total_EXP = Number(sumRow.Total_EXP || 0) + exp;
+    sumRow.Rank_Harian = computeRank(sumRow.Total_EXP);
+    sumRow[stat] = Number(sumRow[stat] || 0) + exp;
+
+    localStorage.setItem(LS_KEY, JSON.stringify(DATA));
+    renderAll();
+
+    // Send to cloud
+    postToCloud({
+      action: "add_log",
+      payload: {
+        timestamp: logEntry.Timestamp,
+        tanggal: t,
+        aktivitas,
+        stat,
+        rank: rankCode,
+        exp,
+        damage: dmg,
+        catatan
+      },
+      stateUpdates: updates
+    });
+
+    e.target.reset();
+    updateRankExample();
+
+    if (newInfo.level > oldLevel) {
+      showToast(`LEVEL UP! Sekarang Level ${newInfo.level} (${newInfo.title})`);
+    } else {
+      showToast(`+${exp} EXP & ${dmg} DMG ke Boss!`);
+    }
+    switchTab("dashboard", document.querySelectorAll(".tab-btn")[0]);
+  }
+
+  function triggerArise() {
+    const ready = Number(DATA.state.Arise_Ready || 0);
+    if (ready <= 0) return;
+
+    // Weighted random from shadowPool
+    const pool = CONFIG.shadowPool;
+    const totalWeight = pool.reduce((a, b) => a + b.rate, 0);
+    let r = Math.random() * totalWeight;
+    let chosen = pool[0];
+    for (const s of pool) {
+      r -= s.rate;
+      if (r <= 0) { chosen = s; break; }
+    }
+
+    const shadow = {
+      ID: `${chosen.id}_${Date.now()}`,
+      Tanggal_Dapat: todayStr(),
+      Nama_Shadow: chosen.name,
+      Rarity: chosen.rarity,
+      Bonus_Stat: chosen.bonusStat,
+      Deskripsi: chosen.desc
+    };
+
+    DATA.shadows.push(shadow);
+    DATA.state.Arise_Ready = ready - 1;
+    localStorage.setItem(LS_KEY, JSON.stringify(DATA));
+    renderAll();
+
+    postToCloud({
+      action: "add_shadow",
+      payload: {
+        id: shadow.ID,
+        tanggalDapat: shadow.Tanggal_Dapat,
+        nama: shadow.Nama_Shadow,
+        rarity: shadow.Rarity,
+        bonusStat: shadow.Bonus_Stat,
+        deskripsi: shadow.Deskripsi
+      },
+      stateUpdates: { Arise_Ready: DATA.state.Arise_Ready }
+    });
+
+    showModal("[ARISE!]", shadow.Nama_Shadow, `[${shadow.Rarity.toUpperCase()} • Bonus Stat: ${shadow.Bonus_Stat}]\n${shadow.Deskripsi}`);
+  }
+
+  /* Rendering */
+  function renderAll() {
+    if (!CONFIG) return;
+    const info = computeLevelInfo(DATA.state.Total_EXP || 0);
+    document.getElementById("ui-level").textContent = info.level;
+    document.getElementById("ui-title").textContent = info.title;
+    document.getElementById("ui-exp-text").textContent = `${info.currentExp} / ${info.neededExp}`;
+    document.getElementById("ui-exp-bar").style.width = `${Math.min(100, (info.currentExp / info.neededExp) * 100)}%`;
+
+    // Today summary
+    const todaySum = DATA.summaries.find(s => String(s.Tanggal).slice(0, 10) === todayStr());
+    const tExp = todaySum ? Number(todaySum.Total_EXP || 0) : 0;
+    document.getElementById("ui-today-exp").textContent = tExp;
+    document.getElementById("ui-today-rank").textContent = computeRank(tExp);
+
+    // Arise banner
+    const ariseCount = Number(DATA.state.Arise_Ready || 0);
+    const ariseBanner = document.getElementById("arise-banner");
+    if (ariseCount > 0) {
+      ariseBanner.classList.remove("hidden");
+      document.getElementById("arise-count-label").textContent = ariseCount;
+    } else {
+      ariseBanner.classList.add("hidden");
+    }
+
+    // 6 Stats
+    const statList = document.getElementById("ui-stats-list");
+    statList.innerHTML = "";
+    CONFIG.stats.forEach(s => {
+      const val = Number(DATA.state[`STAT_${s.code}`] || 0);
+      const lv = Math.floor(val / 100) + 1;
+      const pct = val % 100;
+      statList.innerHTML += `
+        <div class="stat-row">
+          <div class="stat-meta"><span style="color:${s.color};">${s.code} • ${s.name}</span><span>Lv.${lv} (${val} pts)</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${s.color};"></div></div>
+        </div>
+      `;
+    });
+
+    // Bosses
+    const dBoss = CONFIG.dailyBosses.find(b => b.id === DATA.state.Daily_Boss_ID) || CONFIG.dailyBosses[0];
+    const dHp = DATA.state.Daily_Boss_HP !== undefined ? Number(DATA.state.Daily_Boss_HP) : dBoss.maxHp;
+    document.getElementById("daily-boss-name").textContent = dBoss.name;
+    document.getElementById("daily-boss-rank").textContent = dBoss.rank;
+    document.getElementById("daily-boss-desc").textContent = dBoss.desc;
+    document.getElementById("daily-boss-hp-text").textContent = `${dHp} / ${dBoss.maxHp}`;
+    document.getElementById("daily-boss-bar").style.width = `${Math.max(0, (dHp / dBoss.maxHp) * 100)}%`;
+
+    const wBoss = CONFIG.weeklyBosses.find(b => b.id === DATA.state.Weekly_Boss_ID) || CONFIG.weeklyBosses[0];
+    const wHp = DATA.state.Weekly_Boss_HP !== undefined ? Number(DATA.state.Weekly_Boss_HP) : wBoss.maxHp;
+    document.getElementById("weekly-boss-name").textContent = wBoss.name;
+    document.getElementById("weekly-boss-rank").textContent = wBoss.rank;
+    document.getElementById("weekly-boss-desc").textContent = wBoss.desc;
+    document.getElementById("weekly-boss-hp-text").textContent = `${wHp} / ${wBoss.maxHp}`;
+    document.getElementById("weekly-boss-bar").style.width = `${Math.max(0, (wHp / wBoss.maxHp) * 100)}%`;
+
+    // Recent Logs
+    const tbody = document.getElementById("ui-recent-logs");
+    const recents = [...DATA.logs].reverse().slice(0, 10);
+    tbody.innerHTML = recents.length
+      ? recents.map(l => `<tr><td>${String(l.Tanggal).slice(0,10)}</td><td>${l.Aktivitas}</td><td>${l.Stat}</td><td><strong>${l.Rank}</strong></td><td>+${l.EXP}</td></tr>`).join("")
+      : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">Belum ada aktivitas tercatat.</td></tr>`;
+
+    // Shadows
+    const sGrid = document.getElementById("shadow-grid");
+    document.getElementById("shadow-total").textContent = DATA.shadows.length;
+    sGrid.innerHTML = DATA.shadows.length
+      ? [...DATA.shadows].reverse().map(s => `
+        <div class="shadow-card">
+          <div class="font-tech rarity-${s.Rarity}" style="font-size:0.7rem;">${s.Rarity.toUpperCase()}</div>
+          <h3 style="margin:4px 0;font-size:1rem;">${s.Nama_Shadow}</h3>
+          <div style="font-size:0.82rem;color:var(--neon-blue);margin-bottom:6px;">Bonus Stat: ${s.Bonus_Stat}</div>
+          <p style="font-size:0.86rem;color:var(--text-muted);">${s.Deskripsi}</p>
+        </div>
+      `).join("")
+      : `<div style="color:var(--text-muted);">Belum ada Shadow Soldier. Kalahkan Dungeon Boss untuk mengaktifkan tombol ARISE!</div>`;
+
+    renderSummary("daily");
+  }
+
+  function renderSummary(mode) {
+    ["daily", "weekly", "monthly"].forEach(m => {
+      const btn = document.getElementById(`sum-btn-${m}`);
+      btn.className = m === mode ? "btn" : "btn btn-ghost";
+    });
+
+    const now = new Date();
+    const filtered = DATA.summaries.filter(row => {
+      const dStr = String(row.Tanggal).slice(0, 10);
+      const d = new Date(dStr + "T00:00:00");
+      if (mode === "daily") return dStr === todayStr();
+      if (mode === "weekly") return (now - d) / 86400000 <= 7;
+      if (mode === "monthly") return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      return true;
+    });
+
+    let totalAct = 0, totalExp = 0;
+    const sTotals = { STR: 0, INT: 0, AGI: 0, VIT: 0, CHA: 0, SPR: 0 };
+    filtered.forEach(r => {
+      totalAct += Number(r.Total_Aktivitas || 0);
+      totalExp += Number(r.Total_EXP || 0);
+      Object.keys(sTotals).forEach(k => sTotals[k] += Number(r[k] || 0));
+    });
+
+    const avgExp = filtered.length ? Math.round(totalExp / filtered.length) : 0;
+    document.getElementById("sum-act").textContent = totalAct;
+    document.getElementById("sum-exp").textContent = totalExp;
+    document.getElementById("sum-rank").textContent = computeRank(avgExp);
+
+    const maxStat = Math.max(1, ...Object.values(sTotals));
+    const barsEl = document.getElementById("sum-stats-bars");
+    barsEl.innerHTML = CONFIG.stats.map(s => `
+      <div class="stat-row">
+        <div class="stat-meta"><span style="color:${s.color};">${s.code}</span><span>${sTotals[s.code]} EXP</span></div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${(sTotals[s.code] / maxStat) * 100}%;background:${s.color};"></div></div>
+      </div>
+    `).join("");
+
+    const bodyEl = document.getElementById("sum-table-body");
+    bodyEl.innerHTML = filtered.length
+      ? [...filtered].reverse().map(r => `<tr><td>${String(r.Tanggal).slice(0,10)}</td><td>${r.Total_Aktivitas}</td><td>${r.Total_EXP}</td><td><strong>${r.Rank_Harian}</strong></td></tr>`).join("")
+      : `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">Belum ada data pada rentang ini.</td></tr>`;
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll("section[id^='tab-']").forEach(sec => sec.classList.add("hidden"));
+    document.getElementById(`tab-${name}`).classList.remove("hidden");
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+  }
+
+  init();
+</script>
+</body>
+</html>
