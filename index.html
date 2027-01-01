@@ -593,7 +593,8 @@
     const t = todayStr();
     const w = weekKeyStr();
     const updates = {};
-    if (DATA.state.Daily_Date !== t) {
+    const savedDailyDate = String(DATA.state.Daily_Date || "").slice(0, 10);
+if (savedDailyDate !== t) {
       const boss = CONFIG.dailyBosses[Math.floor(Math.random() * CONFIG.dailyBosses.length)];
       DATA.state.Daily_Date = t;
       DATA.state.Daily_Boss_ID = boss.id;
